@@ -136,7 +136,7 @@ def fit_base(sensor, data: Path, models: Path):
     # noise floor per place. A voice's recordings in different places teach how it
     # drifts (kappa_c); different voices of one place teach how close a shared
     # channel brings them (kappa_in); within one recording, kappa.
-    tests = models / "sherpa-onnx-whisper-tiny" / "test_wavs"
+    tests = contract.WHISPER_TESTS
     first = load(tests / "0.wav")
     half = len(first) // 2
     libri = {
@@ -261,7 +261,7 @@ def base_spectra(data: Path, models: Path, rng) -> dict:
     from π_ear.source import Source
 
     source = Source()
-    tests = models / "sherpa-onnx-whisper-tiny" / "test_wavs"
+    tests = contract.WHISPER_TESTS
     recordings = [u for s in BASE_FSDD for u in fsdd(data, s, range(20, 30))]
     recordings += [load(tests / f) for f in ("0.wav", "1.wav", "8k.wav")]
     for x in recordings:
@@ -664,7 +664,7 @@ def measure_overlap(data: Path, models: Path, rng, scenes: int = 32) -> dict:
     from π_ear.overlap import Segmenter, log_odds
 
     segment = Segmenter(models)
-    tests = models / "sherpa-onnx-whisper-tiny" / "test_wavs"
+    tests = contract.WHISPER_TESTS
     voices = {
         "libri1089": load(tests / "0.wav"),
         "libri1221": load(tests / "1.wav"),

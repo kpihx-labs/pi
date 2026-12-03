@@ -107,7 +107,7 @@ before anything is fixed. This file carries no format until it is.
 
 | Slice | What to actually do | Why first |
 |---|---|---|
-| **A** | Turn on the neural VAD that is already installed: `ggml-silero-v5.1.2.bin` in `~/.local/share/whisper-cpp/`. One config key in live-listen, zero code. | Kills the hallucination class (the `Radio-Canada x7` bug) upstream, in minutes. |
+| **A** | Turn on the neural VAD that is already installed: `ggml-silero-v5.1.2.bin` in `~/.local/share/whisper/models/vad/`. One config key in live-listen, zero code. | Kills the hallucination class (the `Radio-Canada x7` bug) upstream, in minutes. |
 | **B** | Enroll the voiceprint once, then a small script that prints a `me / not-me` score every 100 ms. | This is the real heart. Everything else is downstream of it. |
 | **C** | Build the tiny labelled corpus (normal / soft / whisper) and measure CER with the current local model. | Decides between "fine-tune" and "whisper-to-normal conversion" on numbers, not taste. |
 | **D** | Same chain on the phone. | Validates the "everywhere" promise with the same models. |

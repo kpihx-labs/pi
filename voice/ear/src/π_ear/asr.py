@@ -26,7 +26,14 @@ from __future__ import annotations
 
 import importlib
 import inspect
+import json
+import math
+import re
+import shutil
+import subprocess
+import tempfile
 import threading
+import wave
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -191,24 +198,124 @@ def _parakeet(models: Path) -> Sherpa:
     )
 
 
-def _whisper(size: str):
-    def build(models: Path) -> Sherpa:
-        import sherpa_onnx
+WHISPER_FILES = {
+    "tiny": "ggml-tiny.bin",
+    "base": "ggml-base.bin",
+    "small": "ggml-small.bin",
+    "turbo": "ggml-large-v3-turbo-q5_0.bin",
+}
 
-        root = models / f"sherpa-onnx-whisper-{size}"
-        return Sherpa(
-            f"whisper-{size}",
-            sherpa_onnx.OfflineRecognizer.from_whisper(
-                encoder=str(root / f"{size}-encoder.int8.onnx"),
-                decoder=str(root / f"{size}-decoder.int8.onnx"),
-                tokens=str(root / f"{size}-tokens.txt"),
-                language=contract.LANGUAGE,
-                num_threads=contract.THREADS,
-                enable_segment_timestamps=True,
-            ),
-            contract.LANGUAGE or None,
-            lambda config: [(config.model_config.whisper, "language")],
+
+def _whisper_device() -> tuple[str, list[str]]:
+    binary = shutil.which("whisper-cli")
+    if not binary:
+        raise RuntimeError("whisper-cli is absent")
+    runtime = Path(binary).resolve().parent.parent
+    backend_file = runtime / "backend"
+    backend = backend_file.read_text(encoding="utf-8").strip() if backend_file.exists() else ""
+    libs = subprocess.run(["ldd", binary], capture_output=True, text=True, check=True).stdout
+    pci = subprocess.run(["lspci"], capture_output=True, text=True, check=False).stdout
+    xpu = (backend == "vulkan" or "libggml-vulkan" in libs) and bool(
+        re.search(r"(?:VGA|3D|Display).*Intel", pci, re.IGNORECASE)
+    )
+    cuda = (backend == "cuda" or "libggml-cuda" in libs) and shutil.which("nvidia-smi") is not None
+    requested = contract.WHISPER_DEVICE
+    if requested == "auto":
+        selected = (
+            "xpu"
+            if xpu
+            else "cuda"
+            if cuda
+            else "gpu"
+            if backend == "vulkan" or "libggml-vulkan" in libs
+            else "cpu"
         )
+    else:
+        selected = requested
+    if selected == "xpu" and not xpu:
+        raise RuntimeError("PI_WHISPER_DEVICE=xpu mais Intel/Vulkan est indisponible")
+    if selected == "cuda" and not cuda:
+        raise RuntimeError("PI_WHISPER_DEVICE=cuda mais NVIDIA/CUDA est indisponible")
+    if selected not in {"xpu", "cuda", "gpu", "cpu"}:
+        raise RuntimeError("PI_WHISPER_DEVICE doit etre auto, xpu, cuda ou cpu")
+    return selected, ["--no-gpu"] if selected == "cpu" else ["--device", "0"]
+
+
+def _wav(path: Path, samples: np.ndarray) -> None:
+    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(contract.CHANNELS)
+        out.setsampwidth(contract.SAMPLE_BYTES)
+        out.setframerate(contract.RATE)
+        out.writeframes(pcm.tobytes())
+
+
+def _whisper_read(size: str, samples: np.ndarray, language: str | None = None) -> Hypothesis:
+    model = contract.WHISPER_MODELS / WHISPER_FILES[size]
+    if not model.exists():
+        raise RuntimeError(f"modele whisper.cpp absent: {model}")
+    selected, device = _whisper_device()
+    with tempfile.TemporaryDirectory(prefix="pi-whisper-") as directory:
+        root = Path(directory)
+        audio, output = root / "audio.wav", root / "reading"
+        _wav(audio, samples)
+        command = [
+            "whisper-cli",
+            "-m",
+            str(model),
+            "-f",
+            str(audio),
+            "-l",
+            language or "auto",
+            "-t",
+            str(contract.THREADS),
+            "-ojf",
+            "-of",
+            str(output),
+            "-np",
+            *device,
+        ]
+        subprocess.run(command, check=True, capture_output=True, text=True)
+        raw = json.loads(output.with_suffix(".json").read_text(encoding="utf-8"))
+    tokens = [
+        token
+        for segment in raw.get("transcription", [])
+        for token in segment.get("tokens", [])
+        if not token.get("text", "").startswith("[_")
+    ]
+    words = words_of(
+        [token.get("text", "") for token in tokens],
+        [token.get("offsets", {}).get("from", 0) / 1000 for token in tokens],
+        [math.log(max(float(token.get("p", 0)), 1e-12)) for token in tokens],
+        len(samples) / contract.RATE,
+    )
+    text = "".join(segment.get("text", "") for segment in raw.get("transcription", [])).strip()
+    return Hypothesis(
+        text, words, raw.get("result", {}).get("language"), f"whisper-{size}-{selected}"
+    )
+
+
+def detect_language(samples: np.ndarray, size: str = "base") -> str:
+    return _whisper_read(size, samples).language or ""
+
+
+class WhisperCpp:
+    """GPU-aware whisper.cpp recogniser backed by the shared GGML model store."""
+
+    window_s = 30.0
+
+    def __init__(self, size: str):
+        self.size = size
+        self.name = f"whisper-{size}"
+
+    def __call__(self, samples: np.ndarray, language: str | None = None) -> Hypothesis:
+        return _whisper_read(self.size, samples, language or contract.LANGUAGE or None)
+
+
+def _whisper(size: str):
+    def build(models: Path) -> WhisperCpp:
+        del models
+        return WhisperCpp(size)
 
     return build
 
@@ -239,16 +346,15 @@ def _canary(models: Path) -> Sherpa:
 
 REGISTRY: dict[str, tuple[str, Callable[[Path], Recognizer]]] = {
     "parakeet-v3": ("sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", _parakeet),
-    "whisper-turbo": ("sherpa-onnx-whisper-turbo", _whisper("turbo")),
-    "whisper-small": ("sherpa-onnx-whisper-small", _whisper("small")),
-    "whisper-base": ("sherpa-onnx-whisper-base", _whisper("base")),
+    "whisper-turbo": (WHISPER_FILES["turbo"], _whisper("turbo")),
+    "whisper-small": (WHISPER_FILES["small"], _whisper("small")),
+    "whisper-base": (WHISPER_FILES["base"], _whisper("base")),
     "canary-180m": ("sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8", _canary),
 }
 # The languages a model can be told (its source language): Canary's four.
 TELLS = {"canary-180m": ("en", "es", "de", "fr")}
-# The longest audio a model reads whole: Whisper's encoder sees 30 s, and sherpa-onnx
-# drops the rest ("we process only the first 30 seconds"; measured live: a 70.9 s run
-# came back with the words of its first 30 s). The scribe cuts pieces strictly shorter.
+# The longest audio a model reads whole: Whisper's encoder sees 30 s. The scribe
+# cuts pieces strictly shorter.
 WINDOW_S = {"whisper-turbo": 30.0, "whisper-small": 30.0, "whisper-base": 30.0}
 
 
@@ -262,7 +368,12 @@ def available(name: str, models: Path) -> bool:
         return False
     if ":" in name:
         return True
-    return name in REGISTRY and (models / REGISTRY[name][0]).exists()
+    if name not in REGISTRY:
+        return False
+    if name.startswith("whisper-"):
+        size = name.removeprefix("whisper-")
+        return (contract.WHISPER_MODELS / WHISPER_FILES[size]).exists()
+    return (models / REGISTRY[name][0]).exists()
 
 
 _LOADED: dict[tuple[str, str], Recognizer] = {}

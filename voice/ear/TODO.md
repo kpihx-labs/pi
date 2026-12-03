@@ -102,8 +102,8 @@ and CAM++ on the same corpus, to finally separate two voices.
 | Need | Present | Detail |
 |---|---|---|
 | capture | `arecord`, `ffmpeg`, `sox` | cards: `card 0: sofhdadsp`, device 0 `HDA Analog`, device 6 `DMIC Raw` (the laptop mic array) |
-| VAD | `~/.local/share/whisper-cpp/ggml-silero-v5.1.2.bin` | 885 KB, neural, already downloaded |
-| STT | 6 ggml models | incl. `ggml-large-v3-turbo-q5_0.bin` (574 MB); `whisper-cli --vad` wires the VAD above |
+| VAD | `~/.local/share/whisper/models/vad/ggml-silero-v5.1.2.bin` | 885 KB, neural, already downloaded |
+| STT | 5 shared GGML models | incl. `ggml-large-v3-turbo-q5_0.bin`; `whisper-cli --vad` wires the shared VAD above |
 | runtime | `uv 0.10.3`, `python3 3.14.4` | nothing is installed in the system |
 | model hub | `hf` CLI, token already stored | no login needed |
 | GPU | `/dev/dri/renderD128` | Intel Arc iGPU, for later phases only |
@@ -151,8 +151,8 @@ then play it back. If capture fails entirely, the fix is a system audio package 
 ### 1b. Transcribe with the VAD, JSON out
 
 ```bash
-whisper-cli -m ~/.local/share/whisper-cpp/ggml-large-v3-turbo-q5_0.bin \
-  --vad --vad-model ~/.local/share/whisper-cpp/ggml-silero-v5.1.2.bin --vad-threshold 0.5 \
+whisper-cli -m ~/.local/share/whisper/models/ggml/ggml-large-v3-turbo-q5_0.bin \
+  --vad --vad-model ~/.local/share/whisper/models/vad/ggml-silero-v5.1.2.bin --vad-threshold 0.5 \
   -oj -of /tmp/π-live /tmp/π-live.wav
 ```
 

@@ -197,14 +197,17 @@ def _voices(events, state, spans):
     """The voice the machine played most, and the voice the person's sentences got."""
     from collections import Counter
 
-    voiced = [e for e in events if "row" in e and e["speaker"]]
+    speakers = {s["id"]: s for s in state["speakers"]}
+    # only voices: a window the model read as noise carries a noise cluster, and a
+    # noise cluster is not a speaker (it is not in the state's speakers).
+    voiced = [e for e in events if "row" in e and e.get("speaker") in speakers]
     machine = Counter(e["speaker"] for e in voiced if e["channel"] == "machine")
     said = Counter(
         e["speaker"]
         for e in voiced
         if e["channel"] == "mic" and any(a <= e["t0"] < b for a, b, _ in spans)
     )
-    speakers = {s["id"]: s for s in state["speakers"]}
+    assert machine and said, (machine, said)
     return speakers[machine.most_common(1)[0][0]], speakers[said.most_common(1)[0][0]]
 
 

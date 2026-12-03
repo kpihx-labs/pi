@@ -97,6 +97,16 @@ THREADS = 2
 HOME = Path(os.path.expanduser(os.environ.get("PI_EAR_HOME", "~/.cache/π")))
 ROOT = Path(os.environ.get("PI_EAR_ROOT", "/tmp/π"))
 MODELS = HOME / "models"
+WHISPER_MODELS = Path(
+    os.path.expanduser(
+        os.environ.get(
+            "PI_WHISPER_MODELS",
+            "~/.local/share/whisper/models/ggml",
+        )
+    )
+)
+WHISPER_DEVICE = os.environ.get("PI_WHISPER_DEVICE", "auto")
+WHISPER_TESTS = WHISPER_MODELS.parent.parent / "test_wavs"
 DATA = HOME / "data"
 MEMORY = HOME / "ear"
 CORPUS = HOME / "corpus"

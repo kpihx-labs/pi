@@ -21,7 +21,6 @@ other's language.
 
 from __future__ import annotations
 
-import functools
 from pathlib import Path
 
 import numpy as np
@@ -31,36 +30,21 @@ from π_ear import asr, contract
 POOLED = "pooled"
 
 
-@functools.cache
-def _identifier(path: str, prefix: str):
-    import sherpa_onnx
-
-    root = Path(path)
-    config = sherpa_onnx.SpokenLanguageIdentificationConfig(
-        whisper=sherpa_onnx.SpokenLanguageIdentificationWhisperConfig(
-            encoder=str(root / f"{prefix}-encoder.int8.onnx"),
-            decoder=str(root / f"{prefix}-decoder.int8.onnx"),
-        ),
-        num_threads=contract.THREADS,
-    )
-    return sherpa_onnx.SpokenLanguageIdentification(config)
-
-
 def available(models: Path) -> bool:
+    del models
     if contract.LID == "none":
         return False
-    return (models / contract.LID).exists()
+    prefix = contract.LID.removeprefix("sherpa-onnx-whisper-")
+    return (contract.WHISPER_MODELS / asr.WHISPER_FILES[prefix]).exists()
 
 
 def identifier(models: Path):
     """``samples -> language code`` ("" when it cannot say)."""
+    del models
     prefix = contract.LID.removeprefix("sherpa-onnx-whisper-")
-    lid = _identifier(str(models / contract.LID), prefix)
 
     def detect(samples: np.ndarray) -> str:
-        stream = lid.create_stream()
-        stream.accept_waveform(contract.RATE, np.asarray(samples, dtype=np.float32))
-        return lid.compute(stream) or ""
+        return asr.detect_language(np.asarray(samples, dtype=np.float32), prefix)
 
     return detect
 

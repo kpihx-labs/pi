@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import csv
 import io
+import shutil
+import subprocess
 import tarfile
 import time
 import urllib.request
@@ -46,11 +48,10 @@ MODELS = {
     contract.ENCODER: f"{RELEASES}/speaker-recongition-models/{contract.ENCODER}",
 }
 ARCHIVES = {
-    contract.WHISPER_DIR: f"{RELEASES}/asr-models/{contract.WHISPER_DIR}.tar.bz2",
     **{
         REGISTRY[name][0]: f"{RELEASES}/asr-models/{REGISTRY[name][0]}.tar.bz2"
         for name in (contract.FAST, contract.SLOW)
-        if name in REGISTRY
+        if name in REGISTRY and not name.startswith("whisper-")
     },
     **(
         {contract.SEPARATOR: f"{RELEASES}/source-separation-models/{contract.SEPARATOR}.tar.bz2"}
@@ -59,7 +60,7 @@ ARCHIVES = {
     ),
     **(
         {contract.LID: f"{RELEASES}/asr-models/{contract.LID}.tar.bz2"}
-        if contract.LID != "none"
+        if contract.LID != "none" and not contract.LID.startswith("sherpa-onnx-whisper-")
         else {}
     ),
     **(
@@ -109,6 +110,22 @@ def _get(url: str, target: Path) -> Path:
 
 
 def models(root: Path = contract.MODELS, echo=print) -> None:
+    manager = shutil.which("k-whisper")
+    if not manager:
+        raise RuntimeError("k-whisper absent: impossible de provisionner les modeles GGML partages")
+    required = {
+        name.removeprefix("whisper-")
+        for name in (contract.FAST, contract.SLOW)
+        if name.startswith("whisper-")
+    }
+    if contract.LID.startswith("sherpa-onnx-whisper-"):
+        required.add(contract.LID.removeprefix("sherpa-onnx-whisper-"))
+    aliases = {"turbo": "large-v3-turbo-q5_0"}
+    for size in sorted(required):
+        target = contract.WHISPER_MODELS / REGISTRY[f"whisper-{size}"][0]
+        if not target.exists():
+            subprocess.run([manager, "pull", aliases.get(size, size)], check=True)
+        echo(f"model   {target}")
     for name, url in MODELS.items():
         echo(f"model   {_get(url, root / name)}")
     for name, url in ARCHIVES.items():

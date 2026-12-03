@@ -411,7 +411,7 @@ whole subject of this dossier.**
 - `whisper-cli` ships a native neural VAD (Silero) behind `--vad`, `--vad-model`,
   `--vad-threshold`. It is a real speech / non-speech separator.
 - The GGML VAD model **is now installed on this machine**:
-  `~/.local/share/whisper-cpp/ggml-silero-v5.1.2.bin` (885 KB, dated 2026-09-30).
+  `~/.local/share/whisper/models/vad/ggml-silero-v5.1.2.bin` (885 KB, dated 2026-09-30).
   live-listen's README still claims it is absent; the README is stale.
 - `live-listen` only needs `--vad-model <path> --vad-threshold 0.5` to activate it,
   with no code change (`vad_model: null` by default).
@@ -754,8 +754,8 @@ Already installed and working, nothing to set up:
 
 | Asset | Path / state |
 |---|---|
-| Whisper models | `~/.local/share/whisper-cpp/`: large-v3-turbo-q5_0 (574 MB), small, small.en, tiny, tiny.en |
-| **Silero VAD (GGML)** | `~/.local/share/whisper-cpp/ggml-silero-v5.1.2.bin` (885 KB), **installed, unused** |
+| Whisper models | shared `$XDG_DATA_HOME/whisper/models/ggml/`: large-v3-turbo-q5_0, small, small.en, base, tiny |
+| **Silero VAD (GGML)** | `~/.local/share/whisper/models/vad/ggml-silero-v5.1.2.bin` (885 KB), **installed, unused** |
 | `whisper-cli` | supports `--vad`, `--diarize`, `--tinydiarize`, `--ov-e-device` (OpenVINO) |
 | Local LLM server | OpenVINO on `127.0.0.1:11437`, serving `qwen3-0.6b`, `qwen3-1.7b`, `qwen3-vl-2b-instruct` |
 | TTS | `piper` and `k-piper` in `~/.local/bin` |
