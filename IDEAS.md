@@ -253,7 +253,7 @@ instead of one. They have opposite constraints:
 
 - **The ear** (`voice/ear/`): survive a very low signal, and answer *whose* voice it is.
   Its enemy is invention, a model that hallucinates as energy drops.
-- **The mouth** (`voice/tts/`): be believable, and be stoppable in the middle of a
+- **The mouth** (`voice/speech/`): be believable, and be stoppable in the middle of a
   phrase. Its enemy is latency (a sentence that arrives after it was useful) and monotony.
 
 **Whether to speak at all** does not belong to either of them: it is the arbiter's
@@ -336,7 +336,7 @@ question is answered*, never *never build anything*. Measured state today:
 6. **One pole, one ideas file.** Graved 2026-10-18: every pole owns an `IDEAS.md` next to its
    `RESEARCH.md`, and a pole is never left with a blank `RESEARCH.md` and no `IDEAS.md`. Current
    map: `voice/IDEAS.md` is the pole hub, `voice/ear/IDEAS.md` owns the ear,
-   `voice/tts/IDEAS.md` owns the mouth, and the live ear test plan is `voice/ear/TODO.md`.
+   `voice/speech/IDEAS.md` owns the mouth, and the live ear test plan is `voice/ear/TODO.md`.
 7. **Kernel hands off. Standing order, graved 2026-10-18 (KπX).** Do not touch `k-context`, or
    any file outside `π/`, without an explicit request from KπX in the current conversation.
    No action that was not explicitly requested. This order is recorded here because `π/` is the

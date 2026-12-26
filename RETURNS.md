@@ -545,7 +545,7 @@ make replay-corpus                           # replay the day into a fresh memor
 | `voice/ear/RESEARCH.md` | 799 lines, PART 0 is the current spine, PART 1 is the first pass kept as a frozen baseline |
 | `voice/ear/TODO.md` | what to test next, the acquisition list, and the graved verdict that v0's shape was wrong |
 | `voice/ear/README.md` | the setup order, the targets, the correction syntax, what deliberately is not done |
-| `voice/tts/IDEAS.md` | the mouth: hypotheses M1 to M8, the record it writes, its anti goals |
+| `voice/speech/IDEAS.md` | the mouth: hypotheses M1 to M8, the record it writes, its anti goals |
 | `memory/IDEAS.md`, `agentic/IDEAS.md`, `vision/IDEAS.md` | the three other poles, ideas only |
 
 ---

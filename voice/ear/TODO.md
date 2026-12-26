@@ -382,3 +382,7 @@ in `IDEAS.md`, section "v2.1", with what each fix measured on the replay.
    reads as a video until the application has been told once (`remote`).
 7. Owed by KπX, live: `make rec-out` beside `make rec`, a call and a video in one session,
    and one `remote` or `media` correction per application.
+
+## Refactoring STT -> hex
+
+- Replace the custom `sherpa-onnx` STT stack (`asr.py`, `scribe.py`) with **`hex`** (using fast models such as Orukeet / Whisper via `hex`) so `π-ear` does not duplicate STT infrastructure.
