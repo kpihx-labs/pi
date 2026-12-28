@@ -1,0 +1,3 @@
+[submodule "pi-ear"]
+	path = voice/ear
+	url = git@github.com:kpihx-labs/pi-ear.git
