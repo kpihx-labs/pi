@@ -33,7 +33,7 @@ Provenance of the numbers, in one line each:
 | Previous master | `2236da3` |
 | Branch merged | `claude/modest-archimedes-1edkno` at `7d00dd0` |
 | Tree | 44 files (no `.venv`, no cache, no secret, no audio) |
-| Remotes | `origin` = github.com/KpihX/pi, `github` = github.com/kpihx-labs/pi, `gitlab` = gitlab.com/kpihx-labs/pi |
+| Remotes | `github` = github.com/kpihx-labs/pi, `gitlab` = gitlab.com/kpihx-labs/ai/pi |
 | Test suite on master | 42 passed, 1 skipped, in 0.55 s (fast subset); 78 tests collected; ruff clean |
 
 Commit history, oldest first:
