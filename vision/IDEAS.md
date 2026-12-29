@@ -1,15 +1,17 @@
 # vision/: ideas
 
 > The pole that answers: *how to show it live, in the same clock as the voice.*
-> Status: brainstorm only. **The implementation already exists elsewhere; this directory
-> points at it and defines how it plugs into π.**
+> Status: design pole. **This directory owns the clock contract and the research;
+> it is not a second shipped implementation.**
 
 ---
 
-## Do not duplicate: the visual pole already has a home
+## Do not duplicate: the visual pole owns a contract, not a product
 
-A separate shipped product (*"Immersive voice-first platform"*, `live.kpihx-labs.com`) already
-answers the hard part of the live-teaching clock. Its design is the reference, not a dependency:
+The first live prototype attempt was a separate shipped product built ahead of
+π's core laws. It is **retired**; its durable engineering findings (four-layer
+Scene IR, two-clock split, thin one-call hot path, honest post-mortem) are
+synthesized in [RESEARCH.md](RESEARCH.md). No separate product survives.
 
 | Layer | Role | Who writes it |
 |---|---|---|
@@ -26,12 +28,12 @@ answers the hard part of the live-teaching clock. Its design is the reference, n
   clock (the Conductor)       ONE timeline: phonemes <-> beats <-> subtitles
 ```
 
-And its stated architecture bet, verbatim: **"slow semantics + fast motor + one
-Conductor clock"**, with the explicit refusal of closing the loop through a pixel-video
-model. Manim is export polish (YouTube), deliberately *not* in the live dialogue loop.
+The architecture bet: **"slow semantics + fast motor + one Conductor clock"**,
+with the explicit refusal of closing the loop through a pixel-video model. Manim
+is export polish, deliberately *not* in the live dialogue loop.
 
-**This is the same two-clock split that the whole of π needs**, and it is already
-designed. `vision/` must not become a second implementation.
+**This is the same two-clock split that the whole of π needs**, and it is now
+owned here as a data contract rather than as an application.
 
 ---
 
@@ -102,6 +104,37 @@ one surface*; the clock contract above answers *how that surface stays live with
 
 `o-prototype/` carries the runnable engine/surface/schema/CONTRACT/docs of this protocol, with
 personal paths sanitized and no virtualenvs or build artifacts.
+
+### Presence on the shared plane (three layers, five layout modes)
+
+Presence is **not** decoration on top of lessons. It is the named personality one
+talks to, carrying the felt relationship before any diagram exists, between
+topics, and on return. It lives on the O shared plane and obeys the same
+Conductor clock as speech and Scene IR.
+
+| Layer | What | When |
+|---|---|---|
+| **0 — Ambient field** | Slow gradients, subtle particles, mood drawn from the living memory field (`../foundations/conscious-field.md`) | Always |
+| **1 — Audio-reactive presence** | Soft expressive face / blob, expressions, lip-sync, prosody-driven pulse | Default until a topic needs space |
+| **2 — Scene IR field** | Live explanation board: entities, relations, focus, motor motion | Whenever there is a topic to show |
+
+Layers 1 and 2 **share** the screen: presence never yields its soul to a cold
+slide deck, and the explanation board never erases who is explaining.
+
+| Mode | Presence | Background | Scene IR |
+|---|---|---|---|
+| `welcome` | Large, centered | Profile motion | Hidden |
+| `dialogue_open` | Large, centered | Full ambient | None yet |
+| `lesson_shared` | Small corner or side strip | Dimmed ambient + IR | Primary |
+| `lesson_full` | Minimal glow / eyes only | IR full stage | User asked for focus |
+| `farewell` | Centered, soft | Slow fade | Optional recap card |
+
+**Retreat, never disappear:** stepping back means smaller and off-center, not
+absence. The agent stays *there*. Audio ↔ presence follows the Conductor clock:
+speaking drives mouth and subtle body pulse; the user's voice draws the listen
+expression; thinking/searching gives idle swirl; clarifying tilts; silence
+stays calm with no random speech. IR grows inside the field when a topic is
+named and fades back when the user small-talks or asks to stop visuals.
 
 ---
 
