@@ -8,13 +8,8 @@
 
 ## Do not duplicate: the visual pole already has a home
 
-`../../../KpihX-Labs/𝛱/live/` is an existing, running project: *"Immersive voice-first platform"*
-(`live.kpihx-labs.com`, git `kpihx-labs/live`). Its design already answers the hard part
-of this pole. Note the deliberate **cross-container reference**: π now lives in
-`Explore/` (the unfinished, the experimental) while `𝛱/live/` stays a product in
-`KpihX-Labs/` (what ships). This is the one place where the two poles of the workspace
-genuinely touch, and the direction is one-way: π points at the product, the product
-does not depend on π.
+A separate shipped product (*"Immersive voice-first platform"*, `live.kpihx-labs.com`) already
+answers the hard part of the live-teaching clock. Its design is the reference, not a dependency:
 
 | Layer | Role | Who writes it |
 |---|---|---|
@@ -89,6 +84,27 @@ learned half owns "show it now" and "do not show it".
 
 ---
 
+## The O protocol: shared plane, two inks, circle-as-seal
+
+The visual pole is also the home of **O**, the shared-plane co-creation protocol synthesized in
+[`../foundations/o-protocol.md`](../foundations/o-protocol.md) and implemented as a clean
+prototype in [`o-prototype/`](o-prototype/README.md). O answers *how human and agent coexist on
+one surface*; the clock contract above answers *how that surface stays live with the voice*:
+
+| O principle | Architectural consequence in π |
+|---|---|
+| **Infinite zero-chrome sheet**, breathing living background | no menus, toolbars or message stack; the surface is the state, and the background is the living memory field (`../foundations/conscious-field.md`) |
+| **Two inks**: blue = human, red = agent | provenance is visual and permanent; trust by color; both inks seed the *same* field (`poc_022_two_inks.py`) |
+| **Voice-first**, continuous, no wake word; text is ephemeral subtitle or rare exception | the vocal pole drives the plane; the Conductor binds speech to IR patches (`../voice/IDEAS.md`) |
+| **Circle-as-seal** (live → sealed → live) | consent is an explicit gestural boundary: read tools in `live`, write/execute tools only *inside the circle* in `sealed`; voice never seals alone; always undoable (`../agentic/IDEAS.md`) |
+| **The agent watches itself draw** (Witness: look → repair → re-look → narrate) | architectural self-audit, per-token in the loop; Law 3 and Law 4 made visible (`../self-model/IDEAS.md`) |
+| **Schematic IR v1** (session · semantic · discursive · motor layers) | the typed canonical state between human, agent and renderer; everything mutates the IR, the IR alone drives the sheet |
+
+`o-prototype/` carries the runnable engine/surface/schema/CONTRACT/docs of this protocol, with
+personal paths sanitized and no virtualenvs or build artifacts.
+
+---
+
 ## So what belongs here
 
 The **interface between the visual pole and π**, nothing else.
@@ -97,8 +113,9 @@ The **interface between the visual pole and π**, nothing else.
    subtitles share a clock. π must feed it, not compete with it: the same utterance that
    the vocal pole transcribes is the one that drives the timeline.
 2. **A typed port, like every other pole.** `VisualPort`: given a semantic intent and the
-   current state, produce Scene IR patches. Providers (Live Motor, Manim export, a static
-   figure, Napkin) behind a registry, selected by configuration, never hardcoded.
+   current state, produce Scene IR patches (including two-ink O schematic patches). Providers
+   (Live Motor, Manim export, a static figure, the O surface) behind a registry, selected by
+   configuration, never hardcoded.
 3. **The latency rule applies here too.** Motion is local and fast; semantics may be slow
    and announced. A visual that arrives after the sentence it illustrates is noise, the
    same way a stale narration is noise in opencode-web-stream.
@@ -107,7 +124,9 @@ The **interface between the visual pole and π**, nothing else.
    it relevant**. That judgement is the arbiter (`../agentic/`), not the renderer. The
    renderer must be able to accept or refuse a patch, cheaply.
 5. **Interruption applies to the visual channel too.** If he cuts in, both the voice and
-   the motion must yield.
+   the motion must yield, and any seal is revocable.
+6. **Self-audit before delivery.** No schema is shown that the Witness has not looked at,
+   spatially and semantically (`../self-model/IDEAS.md`).
 
 ---
 

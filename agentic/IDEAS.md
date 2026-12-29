@@ -162,3 +162,26 @@ For the arbiter: "I do not know whether to speak" is a state, not a coin flip. I
 ("ask when two readings lead to two different actions") is the third law in this pole; the
 ear's `margin` and the memory's confidences are its inputs, and an uncertain arbiter stays
 silent or asks, it never acts loudly on a guess.
+
+---
+
+## The fourth law, in this pole: internal prediction + doubt
+
+The arbiter does not only judge the world; it can **predict its own next decision** — *will I
+speak, stay silent, or ask?* — and compare that prediction with what it actually did. The gap
+is self-referential surprise, the calibration signal for Law 3's doubt and Law 2's one-case
+corrections (`../self-model/IDEAS.md`, `../self-model/RESEARCH.md`). A lawful arbiter learns
+where it was systematically over-confident (`Hey Pavel…` routed with address `0.24`; `Stop stop
+assistant stop talking` still producing a sentence) instead of needing a hand-set arbitration
+threshold. The independent veto stays on the fast clock regardless: self-audit advises, it
+never delays barge-in.
+
+## The circle-seal consent boundary
+
+World-modifying actions pass through **the circle**, not through the arbiter's confidence
+(`../vision/IDEAS.md`, `../foundations/o-protocol.md`): `live` allows read-only tools;
+`sealed` allows write/execute **only inside the circle bounds**; any gesture, word or click
+outside revokes it. Thus two independent gates protect execution — *should I act* (arbiter,
+with independent veto and learned doubt) and *did the human authorise this perimeter* (circle).
+A voice command never seals alone, and unknown or unsealed actions degrade honestly rather than
+silently.

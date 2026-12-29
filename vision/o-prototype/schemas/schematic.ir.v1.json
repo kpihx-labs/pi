@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schematic.ir.v1",
+  "title": "Schematic IR v1",
+  "description": "Canonical state of the O shared plane. Four layers: session (who/where/when), semantic (entities and relations on the plane), discursive (bridge between speech time and schema space), motor (positions, velocities, animations at 60fps). Everything the human does modifies the IR; everything the agent does modifies the IR; the IR alone determines what the sheet displays.",
+  "type": "object",
+  "required": ["schema_version", "session", "semantic", "discursive", "motor"],
+  "properties": {
+    "schema_version": { "const": "schematic.ir.v1" },
+    "session": {
+      "description": "Session layer — memory of the situation. Who speaks, since when, in which phase.",
+      "type": "object",
+      "required": ["session_id", "phase", "started_at", "language"],
+      "properties": {
+        "session_id": { "type": "string", "pattern": "^sess_" },
+        "phase": { "type": "string", "enum": ["live", "sealed"] },
+        "started_at": { "type": "integer", "description": "Unix epoch ms" },
+        "language": { "type": "string", "default": "fr" },
+        "last_activity_at": { "type": "integer", "description": "Unix epoch ms" },
+        "seal": {
+          "description": "Active seal — the circle that locked the contract.",
+          "type": ["object", "null"],
+          "properties": {
+            "id": { "type": "string", "pattern": "^seal_" },
+            "sealed_at": { "type": "integer" },
+            "bounds": {
+              "type": "object",
+              "required": ["x", "y", "w", "h"],
+              "properties": {
+                "x": { "type": "number" }, "y": { "type": "number" },
+                "w": { "type": "number" }, "h": { "type": "number" }
+              }
+            },
+            "contained_entity_ids": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "semantic": {
+      "description": "Semantic layer — the visible content of thought. Entities and relations, both inks.",
+      "type": "object",
+      "required": ["entities", "relations"],
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/entity" }
+        },
+        "relations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relation" }
+        }
+      }
+    },
+    "discursive": {
+      "description": "Discursive layer — bridge between the time of speech and the space of the schema. Which utterance produced which entity, which word highlights which region.",
+      "type": "object",
+      "properties": {
+        "utterances": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/utterance" }
+        },
+        "focus": {
+          "description": "Currently highlighted entity (pointer, voice reference).",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "motor": {
+      "description": "Motor layer — exact positions, velocities, interpolations. The layer that runs at 60fps so the sheet is always alive.",
+      "type": "object",
+      "properties": {
+        "animations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/animation" }
+        },
+        "orb": { "$ref": "#/$defs/orb" }
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "t": { "type": "number", "description": "timestamp ms, optional" }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "w": { "type": "number" }, "h": { "type": "number" }
+      }
+    },
+    "entity": {
+      "description": "An entity on the plane. Inks are never mixed: blue is human, red is agent.",
+      "type": "object",
+      "required": ["id", "kind", "ink", "bounds", "created_at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(ent_|ag_|st_)" },
+        "kind": {
+          "type": "string",
+          "enum": ["box", "arrow", "label", "stroke", "circle", "image", "note"]
+        },
+        "ink": { "type": "string", "enum": ["blue", "red"] },
+        "bounds": { "$ref": "#/$defs/bounds" },
+        "text": { "type": ["string", "null"], "description": "Label text for box/label entities" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/point" }, "description": "Raw stroke points for stroke kind" },
+        "width": { "type": ["number", "null"], "description": "Stroke width" },
+        "style": {
+          "type": "object",
+          "properties": {
+            "radius": { "type": "number" },
+            "color": { "type": "string" }
+          }
+        },
+        "properties": {
+          "type": "object",
+          "description": "Free-form semantic properties (importance, urgency, source, mime...)"
+        },
+        "created_at": { "type": "integer" },
+        "modified_at": { "type": "integer" }
+      }
+    },
+    "relation": {
+      "description": "A directed association between two entities.",
+      "type": "object",
+      "required": ["id", "source_id", "target_id", "kind", "ink", "created_at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^rel_" },
+        "source_id": { "type": "string" },
+        "target_id": { "type": "string" },
+        "kind": { "type": "string", "enum": ["points_to", "contains", "part_of", "explains", "validates", "rejects"] },
+        "ink": { "type": "string", "enum": ["blue", "red"] },
+        "label": { "type": ["string", "null"] },
+        "created_at": { "type": "integer" }
+      }
+    },
+    "utterance": {
+      "description": "Discursive record: one spoken (or typed) utterance mapped to the entities it produced or referenced.",
+      "type": "object",
+      "required": ["id", "role", "text", "at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^utt_" },
+        "role": { "type": "string", "enum": ["human", "agent"] },
+        "text": { "type": "string" },
+        "at": { "type": "integer" },
+        "produced_entity_ids": { "type": "array", "items": { "type": "string" } },
+        "referenced_entity_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "animation": {
+      "description": "Motor-layer interpolation target.",
+      "type": "object",
+      "required": ["entity_id", "to", "duration_ms", "easing"],
+      "properties": {
+        "entity_id": { "type": "string" },
+        "to": { "$ref": "#/$defs/bounds" },
+        "duration_ms": { "type": "integer" },
+        "easing": { "type": "string", "enum": ["linear", "ease_in_out", "ease_out", "spring"] }
+      }
+    },
+    "orb": {
+      "description": "The living presence. Its state drives its rendering.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["dormant", "listening", "thinking", "speaking", "unsure", "merged"]
+        },
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "radius": { "type": "number" },
+        "intensity": { "type": "number", "description": "0..1 glow intensity" },
+        "attention": { "type": "number", "description": "0..1 attention toward the human" }
+      }
+    }
+  }
+}

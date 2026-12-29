@@ -1,0 +1,45 @@
+/* O — zero chrome. The sheet is everything. */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101016;
+}
+
+#sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none; /* let the sheet own gestures (circle!) */
+}
+
+/* Ephemeral typing field — text is the exception, never the interface. */
+#typing {
+  position: fixed;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(720px, 90vw);
+  background: rgba(15, 15, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  color: #eee;
+  font: 500 16px system-ui, sans-serif;
+  padding: 14px 18px;
+  outline: none;
+  display: none;
+  z-index: 10;
+}
+
+#typing.visible {
+  display: block;
+}

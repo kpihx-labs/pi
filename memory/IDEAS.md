@@ -131,14 +131,22 @@ These are the situations the design must survive, taken from the stated vision:
 
 ---
 
-## Relationship to LiveMem
+## Relationship to LiveMem — resolved by the living-field synthesis
 
-`LiveMem` is registered in the kernel as a brainstorm (brain-inspired living field:
-Hebbian learning, multi-modal cortices, continuous flux, an internal thought loop) and its
-recorded path `$HOME/Work/AI/livemem/` **no longer exists on this machine**. Before
-building the memory pole on top of it, decide whether it is the substrate or a discarded
-sketch. If it is the substrate, this directory absorbs it; if not, this directory starts
-from the three proven patterns above.
+`LiveMem` was registered as a brainstorm (brain-inspired living field: Hebbian learning,
+multi-modal cortices, continuous flux, an internal thought loop). Its original external path
+no longer exists; the substrate it sketched now lives here, measured and unified:
+
+- **Conceptual foundation:** [`../foundations/conscious-field.md`](../foundations/conscious-field.md)
+  — the living memory field, three layers, awake/rest consolidation, importance & urgency,
+  Laplacian diffusion + Hebbian plasticity, cortices, surprise, and "output is the field".
+- **Complete measured evidence:** [`FIELD_SYNTHESIS.md`](FIELD_SYNTHESIS.md) — one structured
+  synthesis of all 30 research phases, the literature watch and the logbook, with exact numbers
+  and pointers to each of the 24 deterministic scripts in [`field-pocs/`](field-pocs/README.md).
+
+The three proven patterns above (typed canonical state + disposable projection, stream-shaped
+write path, bounded render at decision time) remain the engineering contract; the field and
+living graph are their continuous/distributed realization, not a separate abandoned sketch.
 
 ---
 

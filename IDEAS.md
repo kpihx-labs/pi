@@ -8,7 +8,7 @@
 > projects*. A POC is allowed to be a package, and the ear's POC now is one (`voice/ear/`, uv
 > package `π-ear`). What survives from the original line: no GUI, and no framework decision
 > before measurement.
-> English only. Related umbrella: `../../KpihX-Labs/𝛱/` (strategy, capital, business vectors).
+> English only. Research hub: `RESEARCH.md`; foundational threads: `foundations/`.
 
 ---
 
@@ -165,6 +165,79 @@ one case at a time, and you can only correct well a model that tells you where i
 model that is sure of everything makes every correction a surprise; a model that says "here I am
 not sure" makes the correction a conversation. That is what trust is made of.
 
+### The fourth law: self-modeling (predicting oneself) (2026-08)
+
+**Laws 1–3 make the model live, learned and honest about what it does not know. Law 4 makes it
+predict itself.** Instead of only training specialized models on external targets `y = f(x)`, the
+system maintains a model of its own internal state and behavior on a given input: *what would I
+answer, where would I hesitate, what would I decide, what would I draw*. It learns from
+**self-referential prediction surprise** — the gap between the self-prediction and what the system
+actually did — on the same live clock as everything else.
+
+The mechanism already has measured ancestors in this project:
+
+- The living field predicts its own next state with the Laplacian rule and measures surprise as
+  mean prediction error: `−91.9%` on a regular stimulus, `~47×` on novelty, `−97.9%` after
+  re-adaptation, and pure noise never learned (`memory/field-pocs/poc_004_surprise.py`).
+- The **Witness** inspects the system's own output before delivery: LOOK (`0.75`, 2 issues) →
+  REPAIR → RE-LOOK (`1.00`, clean) → NARRATE (`poc_018_witness.py`). Per-token auditing moves the
+  audit into the act itself: defect caught at placement `(1, 0)` at token 3, 1 total defect vs 3
+  post-hoc (`poc_019_per_token.py`). The semantic witness checks meaning against memory, not only
+  geometry (`poc_020_semantic_witness.py`).
+- Interactive re-focusing detects a human cut as `5.6×` surprise and re-plans `1.8×` better than
+  staleness (`poc_014_interactive.py`); symbolic re-focus sees the cut (`error 0→3`) and repairs it
+  exactly in 4 tokens (`poc_017_symbolic_refocus.py`).
+
+**The fourth law generalizes these into an architectural requirement:** a pole is not complete
+until it can predict its own next move, compare that prediction with the move it made, and use the
+discrepancy to calibrate itself — *without a training phase, a separate model, or a hand-set
+threshold*. Self-surprise is the learning signal for doubt (Law 3) and for one-case corrections
+(Law 2): "I predicted I would be sure here, and I was corrected" is the exact case that updates
+the self-model.
+
+Scientific anchors (detail in `self-model/RESEARCH.md`): **Attention Schema Theory** (Graziano:
+an internal schematic of attention as the basis of self-awareness), **Active Inference / Free
+Energy** (Friston: perception, action and learning as minimization of prediction error, with
+expected free energy unifying exploration and exploitation), **Self-Modeling** (Schmidhuber,
+Lipson: a system that compresses and predicts its own behavior), and **Test-Time Training** (Yu
+Sun: the model continues to learn from its own stream at inference time). The architectural target
+is the same one the field program found by measurement: **no train/inference split**.
+
+---
+
+## World Models & LeCun / JEPA convergence
+
+Yann LeCun's AMI / JEPA program (2022–2026) converges with the four laws from a different
+direction. Its central claim: **predict in an abstract latent space, not in pixels or tokens.**
+A world model learns the regularities of the world from observation and action, discards
+unpredictable detail, and plans by comparing predicted future latent states against a cost.
+
+The reference architecture has five parts:
+
+| Component | Role | π counterpart |
+|---|---|---|
+| **Configurator** | detects the current task and gates the relevant sub-modules | the arbiter (`agentic/`) |
+| **World Model** | predicts future latent states given an action; shared representations from self-supervised learning | living field + living graph (`memory/`) |
+| **Cost / Intrinsic Motivation** | scores predicted states; drives curiosity / information gain | surprise, importance, urgency (`memory/FIELD_SYNTHESIS.md`) |
+| **Short-Term Memory** | holds the current situation and the predicted trajectory | field's superficial layer + session IR |
+| **Actor** | proposes and executes actions, with observable consequences | arbiter + vocal / visual / agentic poles |
+
+Two extensions make it π rather than a batch world model:
+
+1. **The world model covers world + human + self continuously.** The same latent state holds what
+   happened, what the human is doing, and what π itself is about to do. Self-prediction (Law 4) is
+   not a sixth module bolted on; it is the world model applied to its own acting component.
+2. **Zero train/inference split** (Law 1). JEPA-style latent prediction trained once and frozen
+   would reproduce the chatbox defect at a higher level. Prediction, acting, surprise and update
+   are superposed on the same stream, on the two-clock discipline of section 0: fast state
+   updates inside the reaction window, slow model refinement that never blocks it.
+
+Evidence already gathered in this repository maps directly onto the JEPA components: latent
+prediction and surprise (`poc_004`), hierarchical convergence with adaptive halting (HRM,
+`poc_013`), importance/urgency as intrinsic motivation (`poc_011`, `poc_012`), and a
+training-free self-aware draw→audit→repair loop (`poc_018`–`poc_020`). Research map:
+`RESEARCH.md`, `self-model/RESEARCH.md`, `foundations/`.
+
 
 ---
 
@@ -239,14 +312,19 @@ several languages, whatever wins on measurement. The outside is **one contract**
 
 ---
 
-## 4. The four poles
+## 4. The five poles
 
 | Pole | Question it answers | Directory | Existing evidence |
 |---|---|---|---|
 | **Vocal** | **the ear**: who is speaking, is it me, is it addressed to me, what was said. **The mouth**: what to say, in which voice, and whether to speak at all | `voice/` (`ear/`, `tts/`) | live-listen, `colab`, atlas STT/TTS, opencode-web-stream |
-| **Memory** | what is true, what changed, what do I know about him | `memory/` | atlas typed memory, live-listen single summary, meeting-colab ledger + replayable projections, LiveMem |
+| **Memory** | what is true, what changed, what do I know about him | `memory/` | atlas typed memory, live-listen single summary, meeting-colab ledger + replayable projections, living field + 24 measured POCs (`memory/FIELD_SYNTHESIS.md`) |
 | **Agentic** | should I act now, how, through which agent | `agentic/` | `colab` (ACP), opencode-web-stream streamer, atlas floor manager, kairos `decide/` |
-| **Visual** | how to show it live, in the same clock as the voice | `vision/` | `../../KpihX-Labs/𝛱/live/` (Scene IR + Live Motor + Conductor) |
+| **Visual** | how to show it live, in the same clock as the voice | `vision/` | Scene IR + Live Motor + Conductor; zero-chrome two-ink circle-seal prototype (`vision/o-prototype/`) |
+| **Self-Model ()** | what will I say, hesitate on, or decide — and was my prediction right | `self-model/` | self-prediction surprise (`poc_004_surprise.py`), spatial / per-token / semantic Witness (`poc_018`–`020`), OSTRAL keep/reject episodes (`foundations/ostral-hrm.md`); see `self-model/IDEAS.md` and `self-model/RESEARCH.md` |
+
+The fifth pole is the reflex turn of the other four: it observes their decisions as they happen,
+predicts them before they land, and turns the prediction error into calibration. It is specified
+in `self-model/IDEAS.md`, with the technical research map in `self-model/RESEARCH.md`.
 
 The vocal pole is **bidirectional**, which is why it carries two research dossiers
 instead of one. They have opposite constraints:
