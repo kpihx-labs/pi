@@ -320,7 +320,7 @@ several languages, whatever wins on measurement. The outside is **one contract**
 | **Memory** | what is true, what changed, what do I know about him | `memory/` | atlas typed memory, live-listen single summary, meeting-colab ledger + replayable projections, living field + 24 measured POCs (`memory/FIELD_SYNTHESIS.md`) |
 | **Agentic** | should I act now, how, through which agent | `agentic/` | `colab` (ACP), opencode-web-stream streamer, atlas floor manager, kairos `decide/` |
 | **Visual** | how to show it live, in the same clock as the voice | `vision/` | Scene IR + Live Motor + Conductor; zero-chrome two-ink circle-seal prototype (`vision/o-prototype/`) |
-| **Self-Model ()** | what will I say, hesitate on, or decide — and was my prediction right | `self-model/` | self-prediction surprise (`poc_004_surprise.py`), spatial / per-token / semantic Witness (`poc_018`–`020`), OSTRAL keep/reject episodes (`foundations/ostral-hrm.md`); see `self-model/IDEAS.md` and `self-model/RESEARCH.md` |
+| **Self-Model** | what will I say, hesitate on, or decide — and was my prediction right | `self-model/` | self-prediction surprise (`poc_004_surprise.py`), spatial / per-token / semantic Witness (`poc_018`–`020`), OSTRAL keep/reject episodes (`foundations/ostral-hrm.md`); see `self-model/IDEAS.md` and `self-model/RESEARCH.md` |
 
 The fifth pole is the reflex turn of the other four: it observes their decisions as they happen,
 predicts them before they land, and turns the prediction error into calibration. It is specified
