@@ -1,3 +1,6 @@
 [submodule "pi-ear"]
 	path = voice/ear
 	url = git@github.com:kpihx-labs/pi-ear.git
+[submodule "memory/refs/mem-mcp"]
+	path = memory/refs/mem-mcp
+	url = git@gitlab.com:kpihx-labs/archived/mem-mcp.git
